@@ -48,7 +48,7 @@ chapter storage. Any older note saying "local-only", "no deploy target", or
 
 ## Read these once per machine, or when conventions feel stale
 
-- **Response format.** One format across every tool: `## The plan` (numbered steps, each with an indented description and a `*Value gained:*` line), then `## Here's What You Can Expect...` (one finished-tense bullet per step). Claude Code enforces it through the output style `~/.claude/output-styles/plan-first.md`. Plain English in chat (no file paths, task IDs or acronyms), tables only for tabular data, no fenced code blocks for prose, no GitHub alert blocks, no inline mermaid, times in EST 12-hour. A question Asif must answer goes through the question tool, never as text. No `Next:` block, no menu of extras, no custom section labels.
+- **Response format.** One format across every tool, defined in Claude Code's output style `~/.claude/output-styles/asif-response.md`. Replies are built from a library of sections picked per scenario (request, research, build, UI), always in the same order: Your Concern, Short answer, Here's What I Found / What's There Today, What I Couldn't Confirm, Here's What I'll Do / Here's What I Did, What Could Break, Next Steps. Next Steps names the owner (👤 Asif = waiting on him, 🤖 AI = still working, ✅ Done) and gives lettered options, A recommended. Plain English in chat (no file paths, task IDs or acronyms), tables only for tabular data, no fenced code blocks for prose, no GitHub alert blocks, no inline mermaid, times in EST 12-hour. A question Asif must answer goes through the question tool, never as text. No separate menu of extras.
 - **Memoir conventions**: Asif IS Babu — relevant for ALL memoir writing in this repo. Voice integrity, scratchpad markers, snapshot review are non-negotiable when editing under `content/babu-memoir/`.
 
 ## What to do for a typical user request
@@ -62,7 +62,7 @@ Step 4: Respond in the format above — topical title, verdict blockquote, secti
 
 - **Asif IS Babu** (relevant for all memoir work).
 - **Auto-mode authorization** lets you act on small mechanical steps without asking; **halt-and-surface** for anything destructive or content-mutating beyond the auto-mode envelope.
-- **No emojis in code or commits** unless explicitly invited; **DO use status emojis (🟢 / 🟡 / 🔴 / ⚠)** in responses per response-template.
+- **No emojis in code or commits** unless explicitly invited; in chat, emojis only where the response style uses them (the Next Steps owner tags).
 - **Markdown links for files and commits** — `[name](path)` and `[abc1234](https://github.com/asifhussain60/journal/commit/abc1234)`.
 
 ## Do NOT

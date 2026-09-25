@@ -105,6 +105,6 @@ For full coverage of the podcast pipeline, Azure infrastructure, cross-machine o
 
 - **Asif IS Babu** — relevant for all memoir writing.
 - **No emojis in code or commits** unless explicitly invited.
-- **Status emojis (🟢 🟡 🔴 ⚠) in responses** per the 4-part response template (in `~/.claude/response-template.md` if user-level install is set up; canonical source lives in the sibling podcast-factory's `_workspace/plan/response-template.md`).
+- **Response format** — the output style `~/.claude/output-styles/asif-response.md` (emojis in chat only for the Next Steps owner tags).
 - **Markdown links for files and commits** — `[name](path)` and `[abc1234](https://github.com/asifhussain60/journal/commit/abc1234)`.
 - **Single-machine, single-purpose repo** — no cross-machine coordination required; no operator files; no machine-id needed.
