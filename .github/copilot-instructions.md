@@ -29,27 +29,27 @@ Cloudflare hosting was retired 2026-05-22 and **re-authorized 2026-07-10** — i
 
 ## Response format
 
-Asif uses one response format across every tool. The canonical spec is
-`~/.claude/response-template.md` (locked 2026-05-26). It replaced the older
-4-part "At a glance" template, and the sibling-repo copy that template pointed
-to no longer exists — do not reconstruct either.
+Asif uses one response format across every tool. Every substantive reply is:
 
-Structure:
+```
+## The plan
 
-1. `## <topical title>` — plain English, no jargon
-2. `> **<verdict in one line>**` — bold lead-in, then one or two supporting sentences
-3. Three to five `###` sections whose headings are full-sentence statements of their own gist — never generic labels (`Summary`, `Problem`, `Status`, `Next Steps`). Bodies are nested bullets with bold lead-ins; detail is demoted a level, never dropped. Tables for tabular data.
-4. `---` — exactly one, immediately before Next
-5. `### Next: 👤 Asif` (or `### Next: 🤖 AI`) — alphabetized options, one blank line between each, A marked `**(Recommended)**`
+1. {One plain-English sentence: what this step does.}
 
-A question Asif must *answer* goes in the separate question block instead
-(`## ❓ Questions for you`, one `####` per question, lettered options, closed by
-`**— End of questions —**`), and never shares a response with a Next block.
+   > {2-4 sentences: what changes for the person using it, and why.}
+   >
+   > *Value gained:* {one line — the outcome.}
 
-Also: plain English in chat — no file paths, task IDs or insider acronyms; no
-fenced code blocks for prose; no GitHub `[!NOTE]`-style alerts; no inline
-mermaid; all times in EST, 12-hour. Severity emojis (🟢 ship-ready / 🟡 needs
-decision / 🔴 blocked / ⚠ caution) stay optional, where they add signal.
+## Here's What You Can Expect...
+
+- {One or two finished-tense sentences: what a person sees or can do now.}
+```
+
+Rules: one step is one change a person would notice; one expectation bullet per step, same order;
+finished work uses the same two parts in the past tense. Plain English in chat (no file paths,
+task IDs or acronyms). Tables only for tabular data, no fenced code blocks for prose, no GitHub
+alert blocks, no inline mermaid, times in EST 12-hour. No `Next:` block, no menu of extras, no
+custom section labels. Trivial answers are one to three sentences, answer first.
 
 ## Conventions
 
