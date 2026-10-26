@@ -12,7 +12,8 @@
 #          -a journal -w '<token>' -U
 #        security add-generic-password -s journal-cloudflare-account-id \
 #          -a journal -w '<account id>' -U
-#   3. Interactive browser OAuth, as a last resort.
+# Deployment requires an explicitly verified target; do not fall back to an
+# interactive browser login after the previous hosting account was removed.
 #
 # Secrets (ANTHROPIC_API_KEY, GEMINI_API_KEY) are NOT set here —
 # they are pushed once with `wrangler secret put <NAME>` (see infra/DEPLOY.md).
@@ -24,7 +25,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PROJECT="journal"
-LIVE_URL="https://journal.kashkole.com"
+LIVE_URL="https://journal.safinaverse.com"
 
 # ── Pre-flight ────────────────────────────────────────────────────────────
 
@@ -43,6 +44,13 @@ fi
 source "$ROOT/infra/lib/cf-auth.sh"
 load_cf_credentials_from_keychain
 
+if [ "${JOURNAL_HOSTING_MIGRATED:-}" != "1" ] ||
+   [ "${CLOUDFLARE_ACCOUNT_ID:-}" != "19cb05067ea7e704f94481df1685ec51" ] ||
+   [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+  echo "✗ Journal hosting has not been verified in Asif's Cloudflare account; refusing to deploy." >&2
+  exit 1
+fi
+
 # ── Build ─────────────────────────────────────────────────────────────────
 
 echo "▶ Building site (npm run site:build)…"
@@ -53,23 +61,8 @@ echo "  ✓ site/dist ready ($(du -sh site/dist | cut -f1))"
 
 deploy() { npx wrangler deploy; }
 
-if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
-  echo "▶ Deploying the journal Worker with CLOUDFLARE_API_TOKEN (non-interactive)…"
-  deploy
-else
-  echo "▶ No token found — deploying with the current wrangler login…"
-  if ! deploy; then
-    echo ""
-    echo "⚠ Deploy failed. The most common cause is being logged into a"
-    echo "  Cloudflare account that does not own the 'journal' Worker."
-    echo "  A browser will open — sign into the account that should host it,"
-    echo "  then click Allow."
-    echo ""
-    npx wrangler logout >/dev/null 2>&1 || true
-    npx wrangler login
-    deploy
-  fi
-fi
+echo "▶ Deploying the journal Worker with the verified account token…"
+deploy
 
 # ── Post-deploy verification ────────────────────────────────────────────
 

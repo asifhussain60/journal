@@ -2,10 +2,11 @@
 # Re-authorized 2026-07-10 (supersedes the 2026-05-22 retirement). Secrets
 # (ANTHROPIC_API_KEY, GEMINI_API_KEY) are set via `wrangler secret put`, never here.
 #
-# Hosting account: asifhussain60@hotmail.com (id 844bc687926c910d5ad9d79c40ad1f2f).
-# Access app "Journal" already existed on that account (destinations
-# journal.kashkole.com / journal-dev.kashkole.com / journal-api.kashkole.com) —
-# these two values are its team domain + Application Audience tag.
+# Hosting account: asifhussain60@gmail.com (id 19cb05067ea7e704f94481df1685ec51),
+# moved there 2026-10-26 from the retired hotmail account. Served at
+# journal.safinaverse.com, gated by the Access app "Journal" on the same
+# account — CF_ACCESS_TEAM_DOMAIN + CF_ACCESS_AUD below are its team domain and
+# Application Audience tag.
 #
 # Chapter storage: Cloudflare KV (CHAPTERS_KV), not GitHub — saves from the web
 # editor write directly to KV; GitHub is no longer a runtime dependency at all.
@@ -13,6 +14,7 @@ name = "journal"
 main = "worker/index.ts"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "journal.safinaverse.com", custom_domain = true }]
 
 [assets]
 directory = "./site/dist"
@@ -21,9 +23,9 @@ not_found_handling = "single-page-application"
 
 [[kv_namespaces]]
 binding = "CHAPTERS_KV"
-id = "cabb8878cd364ea2b3d15baffb8fc052"
+id = "a6a17cf216e04737a7a50ac86a4ab7af"
 
 [vars]
-CF_ACCESS_TEAM_DOMAIN = "kashkole.cloudflareaccess.com"
+CF_ACCESS_TEAM_DOMAIN = "little-salad-698a.cloudflareaccess.com"
 CF_ACCESS_AUD = "6d81af3a5e116dd164908bcb61bfac1bbfe85710edb5950b74576af951596df2"
 ALLOWED_EDITORS = "asifhussain60@gmail.com"

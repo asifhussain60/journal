@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PROJECT="journal"
-NAMESPACE_ID="cabb8878cd364ea2b3d15baffb8fc052"
+NAMESPACE_ID="a6a17cf216e04737a7a50ac86a4ab7af"
 OUT_DIR="$ROOT/backups/kv-snapshots/latest"
 
 source "$ROOT/infra/lib/cf-auth.sh"

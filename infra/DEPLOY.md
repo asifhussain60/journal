@@ -18,44 +18,20 @@ same Keychain credential pattern as the Salty Lamps site
 | Admin (write access) | `asifhussain60@gmail.com` (`ALLOWED_EDITORS` in `wrangler.toml`) |
 | Everyone else | Viewer — read-only, no editing rail (enforced in the Worker) |
 
-> **Hosting account (confirmed 2026-07-10): `asifhussain60@hotmail.com`** (id
-> `844bc687926c910d5ad9d79c40ad1f2f`) — the same Cloudflare account that hosts
-> `salty-lamps-proposal`. This is where the Worker deploys and where Access is
-> configured. It is deliberately *different* from the **admin login** identity
-> `asifhussain60@gmail.com` (the Google SSO account allowed to edit): the
-> Cloudflare account owns the deployment; the Google identity is who signs in.
-> `wrangler` on this machine is logged into the *gmail* account, so deploys must
-> authenticate with a **token** from the hotmail account — the Keychain path
-> below handles that automatically and non-interactively.
+> **Deployment access is not configured on this Mac.** The previous hosting
+> account's local credentials were removed. The Worker, KV namespace, and Access
+> settings must be migrated and verified in an account Asif controls before any
+> deploy, remote backup, or restore. The editor login remains
+> `asifhussain60@gmail.com`.
 
 ## One-time credential setup (this machine)
 
-There is **no `journal-cloudflare-token` in the Keychain yet**, and the existing
-`salty-lamps-proposal-cloudflare-token` can't be reused — it's scoped to
-*Cloudflare Pages*, whereas the journal is a *Worker*. Create a new token in the
-**hotmail** account, then save it once — the deploy script reads it automatically
-thereafter.
-
-1. Cloudflare dashboard (**hotmail** account) → My Profile → API Tokens → Create
-   Token. Use a custom token with **`Account › Workers Scripts › Edit`** AND
-   **`Account › Workers KV Storage › Edit`** (needed for chapter storage — see
-   below). Copy the token; the account id is `844bc687926c910d5ad9d79c40ad1f2f`.
-2. Save both to the Keychain (same convention as Salty Lamps):
-
-   ```bash
-   security add-generic-password -s journal-cloudflare-token \
-     -a journal -w '<token>' -U
-   security add-generic-password -s journal-cloudflare-account-id \
-     -a journal -w '844bc687926c910d5ad9d79c40ad1f2f' -U
-   ```
-
-| Keychain service | Account field | Holds |
-|---|---|---|
-| `journal-cloudflare-token` | `journal` | API token (Workers Scripts: Edit, hotmail account) |
-| `journal-cloudflare-account-id` | `journal` | `844bc687926c910d5ad9d79c40ad1f2f` |
-
-To rotate: create a new token in the dashboard, overwrite with the same
-`security add-generic-password … -U` command, then delete the old token.
+The `journal-cloudflare-token` and `journal-cloudflare-account-id` Keychain
+entries are absent by design. The deploy and remote KV scripts fail until the
+Worker and its data have been moved to a verified account Asif controls, and
+new scoped credentials are installed for that account. After migration,
+`JOURNAL_HOSTING_MIGRATED=1` must also be set for a deploy; the deploy script
+checks the Gmail account ID and never falls back to browser login.
 
 ## Runtime secrets (set once, not in any file)
 
@@ -84,8 +60,9 @@ copy baked in at the last deploy if KV has no value yet — so a fresh Worker
 with an empty namespace still serves the last-deployed text, never a blank
 page.
 
-Namespace: `journal-CHAPTERS_KV`, id `cabb8878cd364ea2b3d15baffb8fc052` (hotmail
-account). To seed or inspect it directly:
+Namespace: `journal-CHAPTERS_KV`, id `cabb8878cd364ea2b3d15baffb8fc052`
+(previous hosting account; remote access removed from this Mac). To seed or
+inspect a migrated namespace directly:
 
 ```bash
 CLOUDFLARE_API_TOKEN="$(security find-generic-password -s journal-cloudflare-token -w)" \

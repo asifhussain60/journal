@@ -6,7 +6,7 @@ you (in Copilot Chat in VSCode) about this repo, follow this orientation.
 ## What this repo is
 
 - A **memoir authoring engine** for Asif's life story (under `content/babu-memoir/` — **Asif IS Babu**, the memoir's protagonist)
-- A **Vite + React + Tailwind SPA** under `site/` (viewer + editor), served together with the `/api/*` endpoints by a Cloudflare Worker (`worker/`) — live at https://journal.kashkole.com behind Cloudflare Access (Google SSO), with editor vs. read-only-viewer enforced in the Worker
+- A **Vite + React + Tailwind SPA** under `site/` (viewer + editor), served together with the `/api/*` endpoints by a Cloudflare Worker (`worker/`) — live at https://journal.safinaverse.com behind Cloudflare Access (Google SSO), with editor vs. read-only-viewer enforced in the Worker
 - **Cloudflare KV** as the store for live chapter text, written by the web editor
 - A small set of memoir + site tooling under `scripts/memoir/` + `scripts/site/`
 - A handful of general-utility skills + agents duplicated from the sibling `podcast-factory` repo as of the 2026-05-22 split

@@ -1,7 +1,7 @@
 import type { Env } from "./types";
 
 // Direct Anthropic Messages API client. Workers can fetch api.anthropic.com
-// directly, so the retired Mac-tunnel (journal-api.kashkole.com) is gone.
+// directly, so the retired Mac-tunnel API host is gone.
 
 export const MODELS = {
   opus: "claude-opus-4-8",
