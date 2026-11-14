@@ -1,3 +1,4 @@
+import { withFoundation } from "cloudflare-foundation";
 import type { Env } from "./types";
 import { ok, fail } from "./http";
 import { verifyAccess, isEditor } from "./auth";
@@ -18,27 +19,33 @@ import { handleInterviewQuestions } from "./routes/interview";
 // Single Cloudflare Worker: serves the Vite build (ASSETS binding, SPA fallback)
 // and handles /health + /api/*. Cloudflare Access gates the whole zone at the
 // edge; every /api/* call is additionally verified against the Access JWT here.
+// The shared foundation wraps it: a request id and one JSON log line per request.
+// An unexpected error is logged and then handed back to the runtime, so clients see
+// exactly what they saw before the move (Cloudflare's own error page).
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const { pathname } = url;
+  fetch: withFoundation<Env>(
+    async (request, env, ctx) => {
+      const url = new URL(request.url);
+      const { pathname } = url;
 
-    if (pathname === "/health") {
-      return ok({ service: "journal", ts: null });
-    }
+      if (pathname === "/health") {
+        return ok({ service: "journal", ts: null });
+      }
 
-    if (pathname.startsWith("/api/")) {
-      return handleApi(request, env, url);
-    }
+      if (pathname.startsWith("/api/")) {
+        return handleApi(request, env, ctx, url);
+      }
 
-    // Everything else → static assets (SPA fallback handled by the assets binding).
-    return env.ASSETS.fetch(request);
-  },
+      // Everything else → static assets (SPA fallback handled by the assets binding).
+      return env.ASSETS.fetch(request);
+    },
+    { app: "journal", unhandled: "rethrow" },
+  ),
 };
 
-async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
-  const identity = await verifyAccess(request, env);
+async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  const identity = await verifyAccess(request, env, ctx);
   if (!identity) return fail("unauthorized", 401);
 
   const { pathname } = url;

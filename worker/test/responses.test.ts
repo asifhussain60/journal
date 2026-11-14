@@ -66,6 +66,22 @@ describe("journal Worker responses (pinned before the foundation move)", () => {
     expect(await pinned(await call("/api/refine", asEditor()))).toEqual({ status: 405, type: "application/json; charset=utf-8", body: '{"ok":false,"error":"method not allowed"}' });
     expect(await pinned(await call("/api/nothing-here", asEditor()))).toEqual({ status: 404, type: "application/json; charset=utf-8", body: '{"ok":false,"error":"not found"}' });
   });
+  it("each response now carries a request id, and one JSON log line is written per request", async () => {
+    const seen: unknown[] = [];
+    const original = console.log;
+    console.log = (...args: unknown[]) => { seen.push(args[0]); };
+    try {
+      const res = await call("/health", makeEnv(), { headers: { "cf-ray": "ray-123" } });
+      expect(res.headers.get("x-request-id")).toBe("ray-123");
+    } finally {
+      console.log = original;
+    }
+    expect(seen).toContainEqual(expect.objectContaining({ event: "request", app: "journal", request_id: "ray-123", path: "/health", status: 200 }));
+  });
+  it("an unexpected failure is still handed to the runtime, as before the move", async () => {
+    const broken = makeEnv({ ASSETS: { fetch: async () => { throw new Error("assets down"); } } as unknown as Fetcher });
+    await expect(call("/some-page", broken)).rejects.toThrow("assets down");
+  });
   it("sends no security headers today (the move must not add any)", async () => {
     const res = await call("/health", makeEnv());
     for (const h of ["strict-transport-security", "x-frame-options", "content-security-policy", "referrer-policy", "x-content-type-options"]) expect(res.headers.get(h)).toBeNull();

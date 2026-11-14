@@ -16,6 +16,12 @@ compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 routes = [{ pattern = "journal.safinaverse.com", custom_domain = true }]
 
+# Workers Logs, with the shared foundation's settings (every request logged; one JSON
+# line per request with its request id). Takes effect on the next deploy.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
 [assets]
 directory = "./site/dist"
 binding = "ASSETS"
