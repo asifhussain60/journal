@@ -9,15 +9,22 @@
     "site:build": "npm --prefix site run build",
     "worker:dev": "wrangler dev",
     "worker:typecheck": "tsc -p worker/tsconfig.json",
-    "deploy": "bash infra/deploy.sh"
+    "deploy": "bash infra/deploy.sh",
+    "worker:test": "vitest run --config vitest.worker.config.ts"
   },
-  "keywords": ["journal", "memoir"],
+  "keywords": [
+    "journal",
+    "memoir"
+  ],
   "author": "Asif Hussain",
   "dependencies": {
     "jose": "^5.9.6"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.8.2",
     "@cloudflare/workers-types": "^4.20260101.0",
+    "typescript": "~5.9",
+    "vitest": "^5.1.0",
     "wrangler": "^3.99.0"
   }
 }
