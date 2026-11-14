@@ -1,4 +1,4 @@
-import { accessIdentity, emailAllowed } from "cloudflare-foundation";
+import { accessIdentity, emailAllowed } from "app-foundation";
 import type { Env, Identity } from "./types";
 
 // Cloudflare Access identity verification, through the shared foundation.

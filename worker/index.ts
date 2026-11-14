@@ -1,4 +1,4 @@
-import { withFoundation } from "cloudflare-foundation";
+import { withFoundation } from "app-foundation";
 import type { Env } from "./types";
 import { ok, fail } from "./http";
 import { verifyAccess, isEditor } from "./auth";
