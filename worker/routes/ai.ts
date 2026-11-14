@@ -1,5 +1,5 @@
 import type { Env } from "../types";
-import { ok, fail, readJson } from "../http";
+import { ok, fail, readJson, errorText } from "../http";
 import { callAnthropic, MODELS } from "../anthropic";
 
 // AI proxy routes — satisfy the contract the browser client already expects
@@ -25,7 +25,7 @@ export async function handleRefine(request: Request, env: Env): Promise<Response
     });
     return ok({ refined: text, usage });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }
 
@@ -41,7 +41,7 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
     });
     return ok({ reply: text, usage });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }
 
@@ -54,7 +54,7 @@ export async function handleVoiceTest(_request: Request, env: Env): Promise<Resp
     });
     return ok({ result: text });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }
 
@@ -71,7 +71,7 @@ export async function handleThemeSwatches(request: Request, env: Env): Promise<R
     });
     return ok({ swatches: text, usage });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }
 
@@ -87,6 +87,6 @@ export async function handleThemeReview(request: Request, env: Env): Promise<Res
     });
     return ok({ review: text, usage });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }

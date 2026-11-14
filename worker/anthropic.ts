@@ -1,3 +1,4 @@
+import { callClaude } from "app-foundation/ai";
 import type { Env } from "./types";
 
 // Direct Anthropic Messages API client. Workers can fetch api.anthropic.com
@@ -8,9 +9,6 @@ export const MODELS = {
   sonnet: "claude-sonnet-5",
   haiku: "claude-haiku-4-5-20251001",
 } as const;
-
-const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
-const ANTHROPIC_VERSION = "2023-06-01";
 
 export interface AnthropicResult {
   text: string;
@@ -29,35 +27,17 @@ export async function callAnthropic(
 ): Promise<AnthropicResult> {
   if (!env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
 
-  const res = await fetch(ANTHROPIC_URL, {
-    method: "POST",
-    headers: {
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": ANTHROPIC_VERSION,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: opts.model,
-      max_tokens: opts.maxTokens ?? 1024,
-      temperature: opts.temperature,
-      system: opts.system,
-      messages: [{ role: "user", content: opts.user }],
-    }),
+  // The shared caller builds the request and turns every provider failure into a friendly error.
+  // Journal keeps the models, the settings and the trimming. 120 s keeps room for the slowest
+  // model (the shared default is 60 s; the old code had no timeout at all).
+  const result = await callClaude({
+    key: env.ANTHROPIC_API_KEY,
+    model: opts.model,
+    system: opts.system,
+    messages: [{ role: "user", content: opts.user }],
+    maxTokens: opts.maxTokens ?? 1024,
+    timeoutMs: 120000,
+    ...(opts.temperature !== undefined ? { extraBody: { temperature: opts.temperature } } : {}),
   });
-
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Anthropic ${res.status}: ${detail.slice(0, 300)}`);
-  }
-
-  const body = (await res.json()) as {
-    content?: { type: string; text?: string }[];
-    usage?: AnthropicResult["usage"];
-  };
-  const text = (body.content ?? [])
-    .filter((b) => b.type === "text")
-    .map((b) => b.text ?? "")
-    .join("")
-    .trim();
-  return { text, usage: body.usage };
+  return { text: result.text.trim(), usage: result.usage as AnthropicResult["usage"] };
 }

@@ -1,5 +1,5 @@
 import type { Env } from "../types";
-import { ok, fail, readJson } from "../http";
+import { ok, fail, readJson, errorText } from "../http";
 import { callGemini, VOICE_GUARD } from "../gemini";
 
 // POST /api/op — the single endpoint powering the editor's authoring operations.
@@ -62,6 +62,6 @@ export async function handleOp(request: Request, env: Env): Promise<Response> {
     if (!text) return fail("Gemini returned no text", 502);
     return ok({ op: body.op, result: text, usage });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }

@@ -1,3 +1,4 @@
+import { callGemini as callSharedGemini } from "app-foundation/ai";
 import type { Env } from "./types";
 
 // Direct Google Gemini (Generative Language) API client. Mirrors the shape of
@@ -8,8 +9,6 @@ export const GEMINI_MODELS = {
   // Fast, low-latency default for interactive authoring operations.
   flash: "gemini-2.5-flash",
 } as const;
-
-const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export interface GeminiResult {
   text: string;
@@ -35,53 +34,34 @@ export async function callGemini(
   if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured");
   const model = opts.model || env.GEMINI_MODEL || GEMINI_MODELS.flash;
 
-  const res = await fetch(`${BASE}/${model}:generateContent`, {
-    method: "POST",
-    headers: {
-      "x-goog-api-key": env.GEMINI_API_KEY,
-      "content-type": "application/json",
+  // The shared caller builds the request and turns every provider failure into a friendly error.
+  // Journal keeps the model choice, the generation settings and the trimming. 120 s keeps room
+  // for long rewrites (the shared default is 60 s; the old code had no timeout at all).
+  const result = await callSharedGemini({
+    key: env.GEMINI_API_KEY,
+    model,
+    system: opts.system,
+    prompt: opts.user,
+    responseSchema: opts.responseSchema as Record<string, unknown> | undefined,
+    generationConfig: {
+      temperature: opts.temperature ?? 0.4,
+      maxOutputTokens: opts.maxTokens ?? 4096,
+      // 2.5 Flash "thinks" by default and can spend the whole output budget on
+      // reasoning, returning empty text. These are deterministic rewrites, so
+      // disable thinking for a direct, fast answer.
+      thinkingConfig: { thinkingBudget: 0 },
+      ...(opts.responseMimeType ? { responseMimeType: opts.responseMimeType } : {}),
     },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: opts.user }] }],
-      ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
-      generationConfig: {
-        temperature: opts.temperature ?? 0.4,
-        maxOutputTokens: opts.maxTokens ?? 4096,
-        // 2.5 Flash "thinks" by default and can spend the whole output budget on
-        // reasoning, returning empty text. These are deterministic rewrites, so
-        // disable thinking for a direct, fast answer.
-        thinkingConfig: { thinkingBudget: 0 },
-        ...(opts.responseMimeType ? { responseMimeType: opts.responseMimeType } : {}),
-        ...(opts.responseSchema ? { responseSchema: opts.responseSchema } : {}),
-      },
-    }),
+    timeoutMs: 120000,
   });
-
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`Gemini ${res.status}: ${detail.slice(0, 300)}`);
+  const text = result.text.trim();
+  if (!text && result.finishReason && result.finishReason !== "STOP") {
+    throw new Error(`Gemini returned no text (finishReason: ${result.finishReason})`);
   }
-
-  const body = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
-    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-  };
-  const cand = body.candidates?.[0];
-  const text = (cand?.content?.parts ?? [])
-    .map((p) => p.text ?? "")
-    .join("")
-    .trim();
-  if (!text && cand?.finishReason && cand.finishReason !== "STOP") {
-    throw new Error(`Gemini returned no text (finishReason: ${cand.finishReason})`);
-  }
+  const meta = result.usage as { promptTokenCount?: number; candidatesTokenCount?: number } | undefined;
   return {
     text,
-    usage: body.usageMetadata
-      ? {
-          input_tokens: body.usageMetadata.promptTokenCount ?? 0,
-          output_tokens: body.usageMetadata.candidatesTokenCount ?? 0,
-        }
-      : undefined,
+    usage: meta ? { input_tokens: meta.promptTokenCount ?? 0, output_tokens: meta.candidatesTokenCount ?? 0 } : undefined,
   };
 }
 

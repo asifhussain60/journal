@@ -1,3 +1,5 @@
+import { isAppError } from "app-foundation";
+
 // Small HTTP helpers. The frontend clients (site/js/claude-client.js legacy +
 // the new TS client) treat `{ ok:false }` or a present `error` field as failure,
 // so every JSON response keeps that envelope.
@@ -23,4 +25,10 @@ export async function readJson<T>(request: Request): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+// The text a route sends to the browser for a failed call. An error from the shared AI caller
+// carries a friendly public message (its own message is for the log); any other error keeps its text.
+export function errorText(e: unknown): string {
+  return isAppError(e) ? e.publicMessage : (e as Error).message;
 }

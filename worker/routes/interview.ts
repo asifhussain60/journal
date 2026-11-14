@@ -1,5 +1,5 @@
 import type { Env } from "../types";
-import { ok, fail, readJson } from "../http";
+import { ok, fail, readJson, errorText } from "../http";
 import { callGemini } from "../gemini";
 
 const QUESTIONS_SCHEMA = {
@@ -45,6 +45,6 @@ export async function handleInterviewQuestions(request: Request, env: Env): Prom
     if (!questions.length) return fail("Gemini returned no questions", 502);
     return ok({ questions });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }

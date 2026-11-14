@@ -1,5 +1,5 @@
 import type { Env } from "../types";
-import { ok, fail, readJson } from "../http";
+import { ok, fail, readJson, errorText } from "../http";
 import { callGemini } from "../gemini";
 
 // Incidents Asif adds or edits live in Cloudflare KV, layered on top of the
@@ -80,7 +80,7 @@ do not invent anything new, just sharpen the wording and fill in any thin fields
     if (!draft) return fail("Gemini returned an unexpected shape", 502);
     return ok({ draft });
   } catch (e) {
-    return fail((e as Error).message, 502);
+    return fail(errorText(e), 502);
   }
 }
 
