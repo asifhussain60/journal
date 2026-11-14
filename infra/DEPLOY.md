@@ -26,8 +26,8 @@ same Keychain credential pattern as the Salty Lamps site
 
 ## One-time credential setup (this machine)
 
-The `journal-cloudflare-token` and `journal-cloudflare-account-id` Keychain
-entries are absent by design. The deploy and remote KV scripts fail until the
+The shared `cloudflare_api_token` and the `journal-cloudflare-account-id` Keychain
+entries are read by the deploy and remote KV scripts (one central token serves every app; the account id is not a secret). The deploy and remote KV scripts fail until the
 Worker and its data have been moved to a verified account Asif controls, and
 new scoped credentials are installed for that account. After migration,
 `JOURNAL_HOSTING_MIGRATED=1` must also be set for a deploy; the deploy script
@@ -65,7 +65,7 @@ Namespace: `journal-CHAPTERS_KV`, id `cabb8878cd364ea2b3d15baffb8fc052`
 inspect a migrated namespace directly:
 
 ```bash
-CLOUDFLARE_API_TOKEN="$(security find-generic-password -s journal-cloudflare-token -w)" \
+CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cloudflare_api_token -w)" \
 CLOUDFLARE_ACCOUNT_ID="$(security find-generic-password -s journal-cloudflare-account-id -w)" \
 npx wrangler kv key put --binding=CHAPTERS_KV ch03 --path content/babu-memoir/chapters/ch03-marriage.txt --remote
 ```

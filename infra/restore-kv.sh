@@ -46,7 +46,7 @@ source "$ROOT/infra/lib/cf-auth.sh"
 load_cf_credentials_from_keychain
 
 if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
-  echo "✗ No CLOUDFLARE_API_TOKEN available (Keychain entry 'journal-cloudflare-token'" >&2
+  echo "✗ No CLOUDFLARE_API_TOKEN available (Keychain entry 'cloudflare_api_token'" >&2
   echo "  not found and none exported). See infra/DEPLOY.md — one-time credential setup." >&2
   exit 1
 fi

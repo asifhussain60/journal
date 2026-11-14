@@ -7,9 +7,10 @@
 #
 # Auth, in order of preference:
 #   1. CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID already exported — used as-is.
-#   2. macOS Keychain — this project's token + account id, saved once via:
-#        security add-generic-password -s journal-cloudflare-token \
-#          -a journal -w '<token>' -U
+#   2. macOS Keychain — the one central Cloudflare token every app shares
+#      (`cloudflare_api_token`) and this project's account id, saved once via:
+#        security add-generic-password -s cloudflare_api_token \
+#          -a "$USER" -w '<token>' -U
 #        security add-generic-password -s journal-cloudflare-account-id \
 #          -a journal -w '<account id>' -U
 # Deployment requires an explicitly verified target; do not fall back to an
