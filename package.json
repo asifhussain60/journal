@@ -18,7 +18,7 @@
   ],
   "author": "Asif Hussain",
   "dependencies": {
-    "app-foundation": "file:vendor/app-foundation-0.3.0.tgz"
+    "app-foundation": "file:vendor/app-foundation-0.5.1.tgz"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.8.2",
