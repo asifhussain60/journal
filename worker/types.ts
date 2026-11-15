@@ -12,7 +12,7 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   GEMINI_API_KEY: string;
 
-  // Optional model override for Gemini (defaults to gemini-2.5-flash).
+  // Optional model override for Gemini (defaults to gemini-3.5-flash-lite).
   GEMINI_MODEL?: string;
 
   // Vars

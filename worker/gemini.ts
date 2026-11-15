@@ -6,9 +6,20 @@ import type { Env } from "./types";
 // Gemini powers the editor's authoring operations (real-time /api/op).
 
 export const GEMINI_MODELS = {
-  // Fast, low-latency default for interactive authoring operations.
-  flash: "gemini-2.5-flash",
+  // Fast, low-latency default for interactive authoring operations. Same price as
+  // gemini-2.5-flash, which Google moves to this model on 2026-12-01.
+  flash: "gemini-3.5-flash-lite",
 } as const;
+
+// These are deterministic rewrites, so thinking stays as low as each model allows.
+// Gemini 3 models take a thinking level and gemini-3.5-flash-lite refuses
+// thinkingBudget 0 with a 400 (checked live 2026-11-15); 3.8 Flash and Gemini 4 have
+// no "minimal" level; 2.x models only know the budget.
+export function thinkingFor(model: string): Record<string, unknown> {
+  if (model.startsWith("gemini-2.")) return { thinkingBudget: 0 };
+  if (model.startsWith("gemini-3.8") || model.startsWith("gemini-4")) return { thinkingLevel: "low" };
+  return { thinkingLevel: "minimal" };
+}
 
 export interface GeminiResult {
   text: string;
@@ -46,10 +57,9 @@ export async function callGemini(
     generationConfig: {
       temperature: opts.temperature ?? 0.4,
       maxOutputTokens: opts.maxTokens ?? 4096,
-      // 2.5 Flash "thinks" by default and can spend the whole output budget on
-      // reasoning, returning empty text. These are deterministic rewrites, so
-      // disable thinking for a direct, fast answer.
-      thinkingConfig: { thinkingBudget: 0 },
+      // Thinking can spend the whole output budget on reasoning and return empty
+      // text, so it stays at the model's lowest setting for a direct, fast answer.
+      thinkingConfig: thinkingFor(model),
       ...(opts.responseMimeType ? { responseMimeType: opts.responseMimeType } : {}),
     },
     timeoutMs: 120000,

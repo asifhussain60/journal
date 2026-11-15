@@ -103,15 +103,15 @@ describe("Claude routes: errors (the route answers 502 with the message)", () =>
 });
 
 describe("Gemini routes: what is sent and returned", () => {
-  it("op uses the default model, thinking off, and trims", async () => {
+  it("op uses the default model, thinking at its lowest level, and trims", async () => {
     reply = geminiReply("  rewritten \n");
     expect(await answer(await post("/api/op", { op: "refine", text: "orig", hint: "tighter" }))).toEqual({ status: 200, body: { ok: true, op: "refine", result: "rewritten", usage: { input_tokens: 7, output_tokens: 9 } } });
-    expect(seen[0].url).toBe(GEMINI_URL("gemini-2.5-flash"));
+    expect(seen[0].url).toBe(GEMINI_URL("gemini-3.5-flash-lite"));
     expect(seen[0].headers).toMatchObject(GEMINI_HEADERS);
     expect(seen[0].body).toEqual({
       contents: [{ role: "user", parts: [{ text: "orig" }] }],
       systemInstruction: { parts: [{ text: expect.stringContaining("Additional direction from Asif: tighter") }] },
-      generationConfig: { temperature: 0.3, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } },
+      generationConfig: { temperature: 0.3, maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "minimal" } },
     });
   });
   it("GEMINI_MODEL overrides the default", async () => {
@@ -120,21 +120,28 @@ describe("Gemini routes: what is sent and returned", () => {
     expect(seen[0].url).toBe(GEMINI_URL("gemini-custom"));
     expect(seen[0].body.generationConfig.temperature).toBe(0.1);
   });
+  it("an overriding model gets a thinking setting it accepts", async () => {
+    reply = geminiReply("x");
+    await post("/api/op", { op: "split", text: "orig" }, makeEnv({ GEMINI_MODEL: "gemini-3.8-flash" }));
+    expect(seen[0].body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
+    await post("/api/op", { op: "split", text: "orig" }, makeEnv({ GEMINI_MODEL: "gemini-2.5-flash" }));
+    expect(seen[1].body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  });
   it("incident draft sends the response schema and returns the parsed draft", async () => {
     reply = geminiReply(JSON.stringify({ title: "T", era: "E", themes: "a", emotional_arc: "b", takeaway: "c", told_in: "", refs: "", connections: "", status: "" }));
     const res = await answer(await post("/api/incident-draft", { rawText: "something happened" }));
     expect(res.status).toBe(200);
     expect(res.body.draft.title).toBe("T");
-    expect(seen[0].url).toBe(GEMINI_URL("gemini-2.5-flash"));
+    expect(seen[0].url).toBe(GEMINI_URL("gemini-3.5-flash-lite"));
     const cfg = seen[0].body.generationConfig;
-    expect(cfg).toMatchObject({ temperature: 0.5, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 }, responseMimeType: "application/json" });
+    expect(cfg).toMatchObject({ temperature: 0.5, maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: "minimal" }, responseMimeType: "application/json" });
     expect(cfg.responseSchema).toMatchObject({ type: "object" });
     expect(seen[0].body.contents[0].parts[0].text).toContain("something happened");
   });
   it("interview questions", async () => {
     reply = geminiReply(JSON.stringify({ questions: ["one?", " ", "two?"] }));
     expect(await answer(await post("/api/interview-questions", { chapterTitle: "Ch", paragraphText: "para" }))).toEqual({ status: 200, body: { ok: true, questions: ["one?", "two?"] } });
-    expect(seen[0].body.generationConfig).toMatchObject({ temperature: 0.6, maxOutputTokens: 512, thinkingConfig: { thinkingBudget: 0 }, responseMimeType: "application/json", responseSchema: { type: "object" } });
+    expect(seen[0].body.generationConfig).toMatchObject({ temperature: 0.6, maxOutputTokens: 512, thinkingConfig: { thinkingLevel: "minimal" }, responseMimeType: "application/json", responseSchema: { type: "object" } });
     expect(seen[0].body.contents[0].parts[0].text).toBe("Chapter: Ch\n\nCurrent paragraph:\npara");
   });
 });
