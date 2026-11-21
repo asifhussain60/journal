@@ -9,7 +9,7 @@ as your standing brief.
 ## What this repo contains
 
 - **Babu memoir** (`content/babu-memoir/`, `skills-staging/journal/`) — Asif's memoir authoring engine. **Asif IS Babu** (the memoir's protagonist).
-- **Journal site** (`site/`, `worker/`) — Vite + React + Tailwind SPA (viewer + editor) served by a single Cloudflare Worker that also answers `/api/*`. Live at https://journal.safinaverse.com behind Cloudflare Access (Google SSO): `asifhussain60@gmail.com` is the only editor, everyone else is a read-only viewer, and that split is enforced in the Worker — not merely hidden in the UI. Local dev is `npm run site:dev` (SPA) and `npm run worker:dev` (Worker + API); deploy with `make deploy`, documented in [infra/DEPLOY.md](infra/DEPLOY.md).
+- **Journal site** (`site/`, `worker/`) — Vite + React + Tailwind SPA (viewer + editor) served by a single Cloudflare Worker that also answers `/api/*`. Historically hosted at https://journal.safinaverse.com behind Cloudflare Access (Google SSO); current hosting is unverified (see the routing status below). The intended authorization contract is: `asifhussain60@gmail.com` is the only editor, everyone else is a read-only viewer, and that split is enforced in the Worker — not merely hidden in the UI. Local dev is `npm run site:dev` (SPA) and `npm run worker:dev` (Worker + API); deploy with `make deploy`, documented in [infra/DEPLOY.md](infra/DEPLOY.md).
 - **Chapter storage** — live chapter text lives in Cloudflare KV (`CHAPTERS_KV`), written directly by the web editor; GitHub is not a runtime dependency. `content/babu-memoir/chapters/` remains the canonical on-disk authoring source. `make kv-backup` / `make kv-restore` snapshot and restore the KV side.
 - **Memoir tooling** (`scripts/memoir/`) — `auto_delta.py`, `save_snapshot.py`, `detect_user_delta.py`, `refresh_all_snapshots.py`. Drives chapter authoring + snapshot review.
 - **Manifest build** (`scripts/site/build-manifest.mjs`) — runs automatically before every site dev, build and test. Derives the runtime chapter manifest from the canonical chapters plus `_system/chapter-status.md`, and mirrors the chapter text into `site/public/chapters/`; both outputs are gitignored. (`scripts/site/sync_chapters.sh` predates it and is no longer part of the build.)
@@ -29,7 +29,7 @@ The journal repo is single-machine, single-purpose. **No machine ID file is need
 
 ## Hosting: retired 2026-05-22, RE-AUTHORIZED 2026-07-10
 
-Cloudflare hosting is **live again** and is this repo's deployed surface. The
+Cloudflare hosting was **re-authorized** as this repo's intended deployed surface. Current live status must be verified; the 2026-11-21 account inventory did not show its Worker, domain, DNS or Pages project. This is not authorization to delete or recreate hosting. The
 2026-05-22 retirement was explicitly reversed on 2026-07-10, when the site was
 rebuilt as a Worker-served SPA with Access login, in-browser editing and KV
 chapter storage. Any older note saying "local-only", "no deploy target", or
@@ -68,9 +68,17 @@ Step 4: Respond in the format above — topical title, verdict blockquote, secti
 ## Do NOT
 
 - Re-create the Express proxy `server/` — the Worker (`worker/`) owns the API now.
-- Remove, or "re-retire", `wrangler.toml`, `worker/`, or `infra/` on the strength of the 2026-05-22 retirement note — that retirement was reversed on 2026-07-10 and the Worker is live.
+- Remove, or "re-retire", `wrangler.toml`, `worker/`, or `infra/` on the strength of the 2026-05-22 retirement note — that retirement was reversed on 2026-07-10 and the Worker source remains the intended implementation.
 - Commit secrets — `.dev.vars`, API keys, Cloudflare tokens. They belong in `wrangler secret put` and the macOS Keychain.
 - Deploy (`make deploy`) without being asked — it publishes to the live site.
 - Force-push to `main` or `develop`.
 - Bypass `git status` cleanliness before merges.
 - Reach into the sibling `podcast-factory` repo's paths or use its scripts from here — the repos are fully disconnected (`_workspace/`, `scripts/podcast/`, `infra/azure/` etc. live ONLY in podcast-factory).
+
+## Current routing status and parked redesign
+
+The historical hosting record is not proof of current deployment. Verify ownership and data storage before any hosting action; do not recreate infrastructure merely because it is absent from this account inventory. Preserve editor/viewer authorization and chapter data.
+
+A redesign from scratch, future WatchSuite inclusion and possible central-login adoption are PARKED. They require a separately approved app plan; no migration or deployment is authorized by this note.
+
+Before a release or route cleanup, verify the intended Cloudflare account, live domain owner, Worker/service bindings and deployed version against the selected configuration; record rollback. A branch name, historical release note or lack of public routes does not prove a service is current or unused. Check source callers, machine clients and recovery requirements before removing an endpoint or configuration. Local and production profiles may both be necessary. Never deploy, change Access/DNS/secrets, migrate data or widen access as an incidental cleanup step.
